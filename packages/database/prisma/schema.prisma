@@ -1,0 +1,98 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Outlet {
+  id            String        @id @default(cuid())
+  name          String
+  address       String?
+  phone         String?
+  taxRate       Float         @default(0.11)
+  footerMessage String?       @default("Terima Kasih")
+  receiptSize   String        @default("58mm")
+  users         User[]
+  products      Product[]
+  tables        Table[]
+  transactions  Transaction[]
+  createdAt     DateTime      @default(now())
+}
+
+model User {
+  id        String   @id @default(cuid())
+  username  String   @unique
+  password  String
+  name      String
+  role      String   @default("KASIR")
+  outletId  String?
+  outlet    Outlet?  @relation(fields: [outletId], references: [id])
+  createdAt DateTime @default(now())
+}
+
+model Product {
+  id          String   @id @default(cuid())
+  name        String
+  price       Float
+  stock       Int      @default(0)
+  category    String   @default("Umum")
+  description String?
+  options     String?
+  outletId    String?
+  outlet      Outlet?  @relation(fields: [outletId], references: [id])
+  createdAt   DateTime @default(now())
+}
+
+model Transaction {
+  id            String   @id @default(cuid())
+  invoiceNumber String   @unique
+  totalAmount   Float
+  paymentMethod String   @default("CASH")
+  outletId      String?
+  outlet        Outlet?  @relation(fields: [outletId], references: [id])
+  userId        String?
+  createdAt     DateTime @default(now())
+}
+
+model Table {
+  id       String  @id @default(cuid())
+  number   String
+  status   String  @default("AVAILABLE")
+  outletId String?
+  outlet   Outlet? @relation(fields: [outletId], references: [id])
+}
+
+model Customer {
+  id     String @id @default(cuid())
+  name   String
+  phone  String @unique
+  points Int    @default(0)
+}
+
+model Shift {
+  id              String    @id @default(cuid())
+  userId          String
+  userName        String
+  outletId        String?
+  startTime       DateTime  @default(now())
+  endTime         DateTime?
+  startingCash    Float
+  totalSold       Float     @default(0)
+  cashSold        Float     @default(0)
+  qrisSold        Float     @default(0)
+  debitSold       Float     @default(0)
+  trxCount        Int       @default(0)
+  actualCash      Float?
+  returnedCapital Boolean   @default(false)
+}
+
+model AuditLog {
+  id        String   @id @default(cuid())
+  userId    String
+  userName  String
+  action    String
+  createdAt DateTime @default(now())
+}

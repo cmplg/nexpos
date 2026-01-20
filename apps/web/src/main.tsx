@@ -1,0 +1,10 @@
+// file: apps/web/src/main.tsx
+import React from 'react'
+import ReactDOM from 'react-dom/client'
+import App from './App' // <-- Sekarang kita panggil App
+
+ReactDOM.createRoot(document.getElementById('root')!).render(
+  <React.StrictMode>
+    <App />
+  </React.StrictMode>,
+)

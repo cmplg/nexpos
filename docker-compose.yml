@@ -1,0 +1,13 @@
+version: '3.8'
+
+services:
+  db:
+    image: postgres:15
+    container_name: nexpos-db
+    restart: always
+    environment:
+      - POSTGRES_USER=nexpos_user
+      - POSTGRES_PASSWORD=nexpos123
+      - POSTGRES_DB=nexpos_db
+    ports:
+      - "5432:5432"

@@ -1,0 +1,64 @@
+// file: packages/database/prisma/schema.prisma
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String   @id @default(cuid())
+  username  String   @unique
+  password  String
+  name      String
+  role      String   @default("KASIR") // OWNER, ADMIN, KASIR
+  createdAt DateTime @default(now())
+}
+
+model Product {
+  id        String   @id @default(cuid())
+  name      String
+  price     Float
+  stock     Int      @default(0)
+  createdAt DateTime @default(now())
+}
+
+model Transaction {
+  id            String   @id @default(cuid())
+  invoiceNumber String   @unique
+  totalAmount   Float
+  createdAt     DateTime @default(now())
+}
+
+model Table {
+  id     String @id @default(cuid())
+  number String @unique
+  status String @default("AVAILABLE")
+}
+
+model Customer {
+  id     String @id @default(cuid())
+  name   String
+  phone  String @unique
+  points Int    @default(0)
+}
+
+model Shift {
+  id           String    @id @default(cuid())
+  userId       String
+  userName     String
+  startTime    DateTime  @default(now())
+  endTime      DateTime?
+  startingCash Float
+}
+
+model AuditLog {
+  id        String   @id @default(cuid())
+  userId    String
+  userName  String
+  action    String
+  createdAt DateTime @default(now())
+}
